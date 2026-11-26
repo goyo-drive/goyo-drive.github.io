@@ -1,4 +1,4 @@
-/* Fewshot 소개·정책 페이지. 앱과 같은 흑백 톤. */
+/* Shared monochrome styles for goyo drive pages. */
 :root {
   --ink: #000;
   --paper: #fff;
@@ -31,6 +31,7 @@ p, li { color: var(--ink); }
 a { color: var(--ink); text-underline-offset: 3px; }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 48px 0; }
 ul { padding-left: 20px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; margin-bottom: 28px; }
 nav.lang { font-size: 14px; margin-bottom: 28px; }
 nav.lang a { margin-right: 14px; }
 .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
@@ -40,3 +41,4 @@ nav.lang a { margin-right: 14px; }
 }
 .links a.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+@media (max-width: 480px) { main { padding-top: 28px; } h1 { font-size: 27px; } }
