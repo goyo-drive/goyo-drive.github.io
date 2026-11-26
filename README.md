@@ -10,3 +10,9 @@ Public app pages for goyo drive (https://goyo-drive.github.io).
 ## Redirects
 
 - `albumate/` redirects to `/fewshot/` (previous app name for Fewshot).
+
+## SEO
+
+- `sitemap.xml` lists every public app page; add new pages there.
+- `robots.txt` allows all crawlers and points to the sitemap.
+- Run `scripts/check-seo.sh <unused|sitemap|robots|redirects>` to verify.
