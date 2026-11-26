@@ -24,25 +24,60 @@ run_sitemap() {
   if grep -q albumate sitemap.xml; then
     exit 1
   fi
-  # One YYYY-MM-DD lastmod on every url. A missing or malformed date fails the check.
-  awk '
-    BEGIN { urls = 0; n = 0; bad = 0; missing = 0; open = 0; has = 0 }
+  # One YYYY-MM-DD lastmod on every url, matching each page's latest git commit date.
+  entries=$(awk -v base="$BASE/" '
+    BEGIN { urls = 0; n = 0; bad = 0; missing = 0; open = 0; has = 0; loc = ""; mod = "" }
     /<url>/ {
-      if (open && !has) missing++
+      if (open && (!has || loc == "")) missing++
       urls++
       open = 1
       has = 0
+      loc = ""
+      mod = ""
+    }
+    /<loc>/ {
+      if (match($0, /<loc>[^<]*<\/loc>/)) {
+        loc = substr($0, RSTART + 5, RLENGTH - 11)
+      } else {
+        bad++
+      }
     }
     /<lastmod>/ {
       has = 1
       n++
-      if ($0 !~ /<lastmod>[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]<\/lastmod>/) bad++
+      if ($0 !~ /<lastmod>[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]<\/lastmod>/) {
+        bad++
+      } else if (match($0, /<lastmod>[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]<\/lastmod>/)) {
+        mod = substr($0, RSTART + 9, 10)
+      }
+    }
+    /<\/url>/ {
+      if (!open || !has || loc == "" || mod == "") {
+        missing++
+      } else if (index(loc, base) != 1) {
+        bad++
+      } else {
+        rel = substr(loc, length(base) + 1)
+        printf "%sindex.html\t%s\n", rel, mod
+      }
+      open = 0
     }
     END {
-      if (open && !has) missing++
+      if (open && (!has || loc == "")) missing++
       if (urls < 1 || n != urls || missing || bad) exit 1
     }
-  ' sitemap.xml
+  ' sitemap.xml)
+  tab=$(printf '\t')
+  while IFS="$tab" read -r file mod; do
+    [ -n "$file" ] || exit 1
+    gitdate=$(git log -1 --format=%cs -- "$file" 2>/dev/null) || exit 1
+    if [ -z "$gitdate" ] || [ "$mod" != "$gitdate" ]; then
+      echo "sitemap lastmod mismatch for $file: sitemap=$mod git=$gitdate" >&2
+      exit 1
+    fi
+  done <<EOF
+$entries
+EOF
 }
 
 run_robots() {
